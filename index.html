@@ -82,7 +82,6 @@ document.getElementById("cartButton").textContent=`🛒 ${w.cart} · ${total()} 
 function add(id){cart[id]=(cart[id]||0)+1;render()}
 
 function showCart(){
-  alert("Корзина LAZZAT работает!");
   const l = document.getElementById("lang").value;
   const entries = Object.entries(cart);
 
