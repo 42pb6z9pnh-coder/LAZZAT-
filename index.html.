@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#237a45">
+<title>LAZZAT — Продукты с заботой</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f0;color:#25352a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#237a45;color:white;padding:22px 18px 25px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px}
+.lang{background:#ffffff25;color:white;border:1px solid #ffffff70;border-radius:10px;padding:8px}
+header p{margin:8px 0 0;font-size:14px;opacity:.9}
+.search{width:100%;padding:15px;border:0;border-radius:13px;margin-top:20px;font-size:16px}
+h2{font-size:20px;margin:23px 16px 13px}
+.categories{display:flex;gap:9px;overflow:auto;padding:0 16px 8px}
+.cat{border:0;border-radius:20px;padding:11px 15px;background:white;white-space:nowrap;color:#315b3d}
+.cat.active{background:#237a45;color:white}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 110px}
+.card{background:white;border-radius:17px;padding:11px;box-shadow:0 2px 10px #00000008}
+.photo{height:115px;border-radius:12px;background:#f3f5ec;display:flex;align-items:center;justify-content:center;font-size:58px}
+.name{font-weight:650;margin-top:10px;font-size:15px}
+.price{color:#237a45;font-weight:800;margin-top:7px}
+.unit{font-size:12px;color:#888;font-weight:400}
+.add{width:100%;border:0;background:#237a45;color:white;border-radius:10px;padding:11px;margin-top:10px;font-size:15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #00000010}
+.cart{width:100%;border:0;background:#237a45;color:white;border-radius:13px;padding:16px;font-size:16px;font-weight:700}
+.empty{text-align:center;padding:30px;color:#888;grid-column:span 2}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<div class="logo">LAZZAT</div>
+<select class="lang" id="lang" onchange="render()">
+<option value="ru">РУС</option>
+<option value="tj">ТҶ</option>
+</select>
+</div>
+<p id="subtitle">Свежие продукты для вашей семьи</p>
+<input class="search" id="search" placeholder="🔍 Найти продукт..." oninput="render()">
+</header>
+<h2 id="catTitle">Категории</h2>
+<div class="categories" id="categories"></div>
+<h2 id="productTitle">Популярные товары</h2>
+<div class="products" id="products"></div>
+<div class="bottom">
+<button class="cart" onclick="showCart()" id="cartButton">🛒 Корзина · 0 сомони</button>
+</div>
+<script>
+const items=[
+{id:1,emoji:"🍎",ru:"Яблоки",tj:"Себ",price:12,unit:"кг",cat:"Фрукты"},
+{id:2,emoji:"🍌",ru:"Бананы",tj:"Банан",price:18,unit:"кг",cat:"Фрукты"},
+{id:3,emoji:"🍅",ru:"Помидоры",tj:"Помидор",price:15,unit:"кг",cat:"Овощи"},
+{id:4,emoji:"🥒",ru:"Огурцы",tj:"Бодиринг",price:10,unit:"кг",cat:"Овощи"},
+{id:5,emoji:"🥛",ru:"Молоко",tj:"Шир",price:12,unit:"л",cat:"Молочные"},
+{id:6,emoji:"🧀",ru:"Сыр",tj:"Панир",price:65,unit:"кг",cat:"Молочные"},
+{id:7,emoji:"🍞",ru:"Хлеб",tj:"Нон",price:5,unit:"шт",cat:"Выпечка"},
+{id:8,emoji:"🍗",ru:"Курица",tj:"Мурғ",price:38,unit:"кг",cat:"Мясо"},
+{id:9,emoji:"🧃",ru:"Сок",tj:"Шарбат",price:10,unit:"шт",cat:"Напитки"},
+{id:10,emoji:"🍚",ru:"Рис",tj:"Биринҷ",price:14,unit:"кг",cat:"Бакалея"}
+];
+const cats=["Все","Фрукты","Овощи","Молочные","Выпечка","Мясо","Напитки","Бакалея"];
+let selected="Все",cart={};
+const words={ru:{all:"Все",categories:"Категории",popular:"Популярные товары",search:"🔍 Найти продукт...",cart:"Корзина",empty:"Корзина пока пуста",added:"Добавлено в корзину",address:"Доставка: Душанбе, ул. Неъмат Карабоева, 16"},tj:{all:"Ҳама",categories:"Категорияҳо",popular:"Маҳсулоти машҳур",search:"🔍 Ҷустуҷӯи маҳсулот...",cart:"Сабад",empty:"Сабад ҳоло холӣ аст",added:"Ба сабад илова шуд",address:"Расонидан: Душанбе, кӯчаи Неъмат Қарабоев, 16"}};
+function total(){return Object.entries(cart).reduce((s,[id,n])=>s+items.find(x=>x.id==id).price*n,0)}
+function render(){
+let l=document.getElementById("lang").value,w=words[l];
+document.getElementById("subtitle").textContent=l==="ru"?"Свежие продукты для вашей семьи":"Маҳсулоти тару тоза барои оилаи шумо";
+document.getElementById("search").placeholder=w.search;
+document.getElementById("catTitle").textContent=w.categories;
+document.getElementById("productTitle").textContent=w.popular;
+document.getElementById("categories").innerHTML=cats.map(c=>`<button class="cat ${selected===c?"active":""}" onclick="selected='${c}';render()">${c==="Все"?w.all:c}</button>`).join("");
+let q=document.getElementById("search").value.toLowerCase();
+let list=items.filter(x=>(selected==="Все"||x.cat===selected)&&((l==="ru"?x.ru:x.tj).toLowerCase().includes(q)));
+document.getElementById("products").innerHTML=list.length?list.map(x=>`<div class="card"><div class="photo">${x.emoji}</div><div class="name">${l==="ru"?x.ru:x.tj}</div><div class="price">${x.price} сомони <span class="unit">/ ${x.unit}</span></div><button class="add" onclick="add(${x.id})">+ ${l==="ru"?"Добавить":"Илова кардан"}</button></div>`).join(""):`<div class="empty">Ничего не найдено</div>`;
+document.getElementById("cartButton").textContent=`🛒 ${w.cart} · ${total()} сомони (${Object.values(cart).reduce((a,b)=>a+b,0)})`;
+}
+function add(id){cart[id]=(cart[id]||0)+1;render()}
+function showCart(){
+let l=document.getElementById("lang").value,w=words[l];
+let lines=Object.entries(cart).map(([id,n])=>{let x=items.find(a=>a.id==id);return `${l==="ru"?x.ru:x.tj} × ${n} = ${x.price*n} сомони`});
+alert(lines.length?lines.join("\n")+"\n\nИтого: "+total()+" сомони\n\n"+w.address:w.empty);
+}
+render();
+</script>
+</body>
+</html>
