@@ -81,57 +81,65 @@ document.getElementById("cartButton").textContent=`🛒 ${w.cart} · ${total()} 
 }
 function add(id){cart[id]=(cart[id]||0)+1;render()}
 
+  
 function showCart(){
   const l = document.getElementById("lang").value;
+  const ru = l === "ru";
   const entries = Object.entries(cart);
 
   if(!entries.length){
-    alert(l==="ru"?"Корзина пуста":"Сабад холӣ аст");
+    alert(ru ? "Корзина пуста" : "Сабад холӣ аст");
     return;
   }
 
-  const name = prompt(l==="ru"?"Ваше имя:":"Номи шумо:");
-  if(!name) return;
+  let message = ru ? "ВАША КОРЗИНА\n\n" : "САБАДИ ШУМО\n\n";
 
-  const phone = prompt(l==="ru"?"Ваш номер телефона:":"Рақами телефони шумо:");
-  if(!phone) return;
+  entries.forEach(([id,n])=>{
+    const x = items.find(a=>a.id==id);
+    message += `${x.emoji} ${ru?x.ru:x.tj} × ${n} = ${x.price*n} сомони\n`;
+  });
+
+  message += "\n" + (ru?"ИТОГО: ":"ҲАМАГӢ: ") + total() + " сомони";
+
+  if(!confirm(message + "\n\n" + (ru?"Перейти к оформлению?":"Ба расмиятдарорӣ гузарем?"))) return;
+
+  const name = prompt(ru ? "Введите ваше имя:" : "Номи худро нависед:");
+  if(!name || !name.trim()) return;
+
+  const phone = prompt(ru ? "Введите номер телефона:" : "Рақами телефонро нависед:");
+  if(!phone || !phone.trim()) return;
 
   const method = prompt(
-    l==="ru"
-      ?"Выберите способ получения:\n1 — Доставка\n2 — Самовывоз"
-      :"Тарзи гирифтани фармоиш:\n1 — Расонидан\n2 — Худгирӣ"
+    ru ? "1 — Доставка\n2 — Самовывоз" : "1 — Расонидан\n2 — Худгирӣ"
   );
 
-  if(method!=="1" && method!=="2") return;
+  if(method !== "1" && method !== "2") return;
 
-  let address = "Самовывоз";
-  if(method==="1"){
-    address = prompt(
-      l==="ru"?"Введите адрес доставки:":"Суроғаи расониданро нависед:"
-    );
-    if(!address) return;
+  let address = ru ? "Самовывоз" : "Худгирӣ";
+
+  if(method === "1"){
+    address = prompt(ru ? "Введите адрес доставки:" : "Суроғаи расониданро нависед:");
+    if(!address || !address.trim()) return;
   }
 
-  const products = entries.map(([id,n])=>{
-    const x=items.find(a=>a.id==id);
-    return `${l==="ru"?x.ru:x.tj} × ${n} = ${x.price*n} сомони`;
-  }).join("\n");
+  const order = "LAZZAT-" + Date.now().toString().slice(-6);
 
-  const orderNumber = "LZ-"+Date.now().toString().slice(-6);
+  let receipt = "LAZZAT\n" + order + "\n";
+  receipt += (ru?"Имя: ":"Ном: ") + name + "\n";
+  receipt += (ru?"Телефон: ":"Телефон: ") + phone + "\n";
+  receipt += (ru?"Адрес: ":"Суроға: ") + address + "\n\n";
+  receipt += message;
 
-  alert(
-    "LAZZAT — "+orderNumber+
-    "\n\n"+(l==="ru"?"Покупатель: ":"Харидор: ")+name+
-    "\nТелефон: "+phone+
-    "\n"+(l==="ru"?"Получение: ":"Гирифтан: ")+address+
-    "\n\n"+products+
-    "\n\nИТОГО: "+total()+" сомони"+
-    "\n\n"+(l==="ru"
-      ?"Форма заказа заполнена. Следующий этап — подключение отправки заказа продавцу."
-      :"Формаи фармоиш пур шуд. Қадами навбатӣ — пайваст кардани фиристодани фармоиш ба фурӯшанда.")
-  );
+  alert(receipt + "\n\n" + (ru
+    ? "Заказ сформирован. Отправка продавцу будет подключена следующим этапом."
+    : "Фармоиш омода шуд. Фиристодан ба фурӯшанда дар қадами оянда пайваст мешавад."
+  ));
+
+  cart = {};
+  render();
 }
 
+ 
 render();
 </script>
 </body>
