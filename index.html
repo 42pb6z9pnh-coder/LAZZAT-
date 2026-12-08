@@ -80,11 +80,58 @@ document.getElementById("products").innerHTML=list.length?list.map(x=>`<div clas
 document.getElementById("cartButton").textContent=`🛒 ${w.cart} · ${total()} сомони (${Object.values(cart).reduce((a,b)=>a+b,0)})`;
 }
 function add(id){cart[id]=(cart[id]||0)+1;render()}
+
 function showCart(){
-let l=document.getElementById("lang").value,w=words[l];
-let lines=Object.entries(cart).map(([id,n])=>{let x=items.find(a=>a.id==id);return `${l==="ru"?x.ru:x.tj} × ${n} = ${x.price*n} сомони`});
-alert(lines.length?lines.join("\n")+"\n\nИтого: "+total()+" сомони\n\n"+w.address:w.empty);
+  const l = document.getElementById("lang").value;
+  const entries = Object.entries(cart);
+
+  if(!entries.length){
+    alert(l==="ru"?"Корзина пуста":"Сабад холӣ аст");
+    return;
+  }
+
+  const name = prompt(l==="ru"?"Ваше имя:":"Номи шумо:");
+  if(!name) return;
+
+  const phone = prompt(l==="ru"?"Ваш номер телефона:":"Рақами телефони шумо:");
+  if(!phone) return;
+
+  const method = prompt(
+    l==="ru"
+      ?"Выберите способ получения:\n1 — Доставка\n2 — Самовывоз"
+      :"Тарзи гирифтани фармоиш:\n1 — Расонидан\n2 — Худгирӣ"
+  );
+
+  if(method!=="1" && method!=="2") return;
+
+  let address = "Самовывоз";
+  if(method==="1"){
+    address = prompt(
+      l==="ru"?"Введите адрес доставки:":"Суроғаи расониданро нависед:"
+    );
+    if(!address) return;
+  }
+
+  const products = entries.map(([id,n])=>{
+    const x=items.find(a=>a.id==id);
+    return `${l==="ru"?x.ru:x.tj} × ${n} = ${x.price*n} сомони`;
+  }).join("\n");
+
+  const orderNumber = "LZ-"+Date.now().toString().slice(-6);
+
+  alert(
+    "LAZZAT — "+orderNumber+
+    "\n\n"+(l==="ru"?"Покупатель: ":"Харидор: ")+name+
+    "\nТелефон: "+phone+
+    "\n"+(l==="ru"?"Получение: ":"Гирифтан: ")+address+
+    "\n\n"+products+
+    "\n\nИТОГО: "+total()+" сомони"+
+    "\n\n"+(l==="ru"
+      ?"Форма заказа заполнена. Следующий этап — подключение отправки заказа продавцу."
+      :"Формаи фармоиш пур шуд. Қадами навбатӣ — пайваст кардани фиристодани фармоиш ба фурӯшанда.")
+  );
 }
+
 render();
 </script>
 </body>
