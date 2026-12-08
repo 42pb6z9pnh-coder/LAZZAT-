@@ -65,18 +65,27 @@ h2{font-size:20px}
 const ADMIN_PASSWORD="DEMO-LAZZAT-2026";
 
 let items=[
-{name:"Яблоки",price:12},
-{name:"Бананы",price:18},
-{name:"Помидоры",price:15},
-{name:"Огурцы",price:10},
-{name:"Молоко",price:12},
-{name:"Сыр",price:65},
-{name:"Хлеб",price:5},
-{name:"Курица",price:38},
-{name:"Сок",price:10},
-{name:"Рис",price:14}
+{id:1,emoji:"🍎",ru:"Яблоки",tj:"Себ",price:12,unit:"кг",cat:"Фрукты"},
+{id:2,emoji:"🍌",ru:"Бананы",tj:"Банан",price:18,unit:"кг",cat:"Фрукты"},
+{id:3,emoji:"🍅",ru:"Помидоры",tj:"Помидор",price:15,unit:"кг",cat:"Овощи"},
+{id:4,emoji:"🥒",ru:"Огурцы",tj:"Бодиринг",price:10,unit:"кг",cat:"Овощи"},
+{id:5,emoji:"🥛",ru:"Молоко",tj:"Шир",price:12,unit:"л",cat:"Молочные"},
+{id:6,emoji:"🧀",ru:"Сыр",tj:"Панир",price:65,unit:"кг",cat:"Молочные"},
+{id:7,emoji:"🍞",ru:"Хлеб",tj:"Нон",price:5,unit:"шт",cat:"Выпечка"},
+{id:8,emoji:"🍗",ru:"Курица",tj:"Мурғ",price:38,unit:"кг",cat:"Мясо"},
+{id:9,emoji:"🧃",ru:"Сок",tj:"Шарбат",price:10,unit:"шт",cat:"Напитки"},
+{id:10,emoji:"🍚",ru:"Рис",tj:"Биринҷ",price:14,unit:"кг",cat:"Бакалея"}
 ];
+const saved = localStorage.getItem("lazzat_products");
+if (saved) {
+  try {
+    items = JSON.parse(saved);
+  } catch(e) {}
+}
 
+function saveProducts() {
+  localStorage.setItem("lazzat_products", JSON.stringify(items));
+}
 function login(){
 if(document.getElementById("password").value===ADMIN_PASSWORD){
 document.getElementById("login").classList.add("hidden");
@@ -97,7 +106,7 @@ function render(){
 document.getElementById("products").innerHTML=items.map((p,i)=>`
 <div class="card">
 <div class="row">
-<strong>${p.name}</strong>
+<strong>${p.emoji} ${p.ru}</strong>
 <span class="price">${p.price} сомони</span>
 </div>
 <div class="row">
@@ -112,6 +121,7 @@ function savePrice(i){
 let value=Number(document.getElementById("price"+i).value);
 if(value<=0||!Number.isFinite(value))return alert("Введите правильную цену");
 items[i].price=value;
+saveProducts();
 render();
 alert("Цена изменена!");
 }
@@ -120,7 +130,16 @@ function addProduct(){
 let name=document.getElementById("newName").value.trim();
 let price=Number(document.getElementById("newPrice").value);
 if(!name||price<=0||!Number.isFinite(price))return alert("Заполните название и цену");
-items.push({name,price});
+items.push({
+id:Date.now(),
+emoji:"🛒",
+ru:name,
+tj:name,
+price:price,
+unit:"шт",
+cat:"Бакалея"
+});
+saveProducts();
 document.getElementById("newName").value="";
 document.getElementById("newPrice").value="";
 render();
@@ -129,6 +148,7 @@ render();
 function removeProduct(i){
 if(confirm("Удалить товар?")){
 items.splice(i,1);
+saveProducts();
 render();
 }
 }
