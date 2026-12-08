@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAZZAT — Админ-панель</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:#26382d;font-family:Arial,sans-serif}
+header{background:#176b45;color:white;padding:22px;text-align:center}
+main{max-width:750px;margin:auto;padding:18px}
+.card{background:white;border-radius:14px;padding:16px;margin:12px 0}
+input,button{padding:12px;border-radius:9px;border:1px solid #ddd;font-size:15px}
+input{width:100%;margin:6px 0}
+button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
+.delete{background:#b83d35}
+.price{font-weight:bold;color:#176b45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hidden{display:none}
+h2{font-size:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🥬 LAZZAT</h1>
+<p>Демо-админ панель</p>
+</header>
+
+<main>
+<section id="login" class="card">
+<h2>🔐 Вход администратора</h2>
+<input id="password" type="password" placeholder="Введите пароль">
+<button onclick="login()">Войти</button>
+<p id="error" style="color:red"></p>
+</section>
+
+<section id="panel" class="hidden">
+<div class="card">
+<h2>📊 Управление магазином</h2>
+<p>Демонстрационная панель LAZZAT</p>
+<button onclick="logout()">Выйти</button>
+</div>
+
+<div class="card">
+<h2>➕ Добавить товар</h2>
+<input id="newName" placeholder="Название товара">
+<input id="newPrice" type="number" placeholder="Цена в сомони">
+<button onclick="addProduct()">Добавить товар</button>
+</div>
+
+<div class="card">
+<h2>📦 Товары</h2>
+<div id="products"></div>
+</div>
+
+<div class="card">
+<h2>📋 Демонстрационные заказы</h2>
+<p>Здесь пока нет сохранённых реальных заказов.</p>
+</div>
+</section>
+</main>
+
+<script>
+const ADMIN_PASSWORD="DEMO-LAZZAT-2026";
+
+let items=[
+{name:"Яблоки",price:12},
+{name:"Бананы",price:18},
+{name:"Помидоры",price:15},
+{name:"Огурцы",price:10},
+{name:"Молоко",price:12},
+{name:"Сыр",price:65},
+{name:"Хлеб",price:5},
+{name:"Курица",price:38},
+{name:"Сок",price:10},
+{name:"Рис",price:14}
+];
+
+function login(){
+if(document.getElementById("password").value===ADMIN_PASSWORD){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("panel").classList.remove("hidden");
+render();
+}else{
+document.getElementById("error").textContent="Неверный пароль";
+}
+}
+
+function logout(){
+document.getElementById("panel").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+document.getElementById("password").value="";
+}
+
+function render(){
+document.getElementById("products").innerHTML=items.map((p,i)=>`
+<div class="card">
+<div class="row">
+<strong>${p.name}</strong>
+<span class="price">${p.price} сомони</span>
+</div>
+<div class="row">
+<input type="number" id="price${i}" value="${p.price}" style="max-width:140px">
+<button onclick="savePrice(${i})">Сохранить цену</button>
+<button class="delete" onclick="removeProduct(${i})">Удалить</button>
+</div>
+</div>`).join("");
+}
+
+function savePrice(i){
+let value=Number(document.getElementById("price"+i).value);
+if(value<=0||!Number.isFinite(value))return alert("Введите правильную цену");
+items[i].price=value;
+render();
+alert("Цена изменена!");
+}
+
+function addProduct(){
+let name=document.getElementById("newName").value.trim();
+let price=Number(document.getElementById("newPrice").value);
+if(!name||price<=0||!Number.isFinite(price))return alert("Заполните название и цену");
+items.push({name,price});
+document.getElementById("newName").value="";
+document.getElementById("newPrice").value="";
+render();
+}
+
+function removeProduct(i){
+if(confirm("Удалить товар?")){
+items.splice(i,1);
+render();
+}
+}
+</script>
+</body>
+</html>
