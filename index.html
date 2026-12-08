@@ -277,9 +277,21 @@ ${ru?"Это демонстрационное подтверждение. Зак
 </div>`;
 }
 
-render();
 // Получение товаров из демо-админки
 const savedProducts = localStorage.getItem("lazzat_products");
+
+if (savedProducts) {
+  try {
+    const adminProducts = JSON.parse(savedProducts);
+    if (Array.isArray(adminProducts)) {
+      items = adminProducts;
+    }
+  } catch (error) {
+    console.log("Не удалось загрузить товары");
+  }
+}
+
+render();
 
 if (savedProducts) {
   try {
