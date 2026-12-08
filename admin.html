@@ -7,151 +7,223 @@
 <title>LAZZAT — Админ-панель</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f4ed;color:#26382d;font-family:Arial,sans-serif}
-header{background:#176b45;color:white;padding:22px;text-align:center}
-main{max-width:750px;margin:auto;padding:18px}
-.card{background:white;border-radius:14px;padding:16px;margin:12px 0}
-input,button{padding:12px;border-radius:9px;border:1px solid #ddd;font-size:15px}
-input{width:100%;margin:6px 0}
-button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
-.delete{background:#b83d35}
-.price{font-weight:bold;color:#176b45}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.hidden{display:none}
-h2{font-size:20px}
+body{margin:0;background:#f5f4ec;color:#263b2d;font-family:Arial,sans-serif}
+header{background:#245b3b;color:white;padding:22px 16px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#dcebdc}
+main{max-width:950px;margin:20px auto;padding:0 12px}
+.card{background:white;border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 3px 14px #0000000c}
+h2{font-size:19px;margin:0 0 14px}
+input,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d8dfd5}
+input,select{width:100%;min-width:0;background:white}
+button{border:0;background:#28613e;color:white;font-weight:bold;cursor:pointer}
+button.delete{background:#b64040}
+button.light{background:#e8f0e7;color:#245b3b}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.formgrid button{grid-column:1/-1}
+.product{border:1px solid #e5e9e1;border-radius:12px;padding:12px;margin:10px 0}
+.producttop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.emoji{font-size:27px}
+.productname{font-weight:bold}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.actions{display:flex;gap:8px;margin-top:9px}
+.actions button{flex:1}
+.order{background:#f7f8f3;padding:12px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+small{color:#69776b}
+@media(max-width:480px){.formgrid,.fields{grid-template-columns:1fr}.actions{flex-direction:column}}
 </style>
 </head>
 <body>
 <header>
-<h1>🥬 LAZZAT</h1>
-<p>Демо-админ панель</p>
+<h1>🥬 LAZZAT — Админ-панель</h1>
+<p>Управление магазином</p>
 </header>
 
 <main>
-<section id="login" class="card">
-<h2>🔐 Вход администратора</h2>
-<input id="password" type="password" placeholder="Введите пароль">
-<button onclick="login()">Войти</button>
-<p id="error" style="color:red"></p>
-</section>
-
-<section id="panel" class="hidden">
-<div class="card">
-<h2>📊 Управление магазином</h2>
-<p>Демонстрационная панель LAZZAT</p>
-<button onclick="logout()">Выйти</button>
-</div>
-
-<div class="card">
+<section class="card">
 <h2>➕ Добавить товар</h2>
+<div class="formgrid">
+<input id="newEmoji" placeholder="Эмодзи, например 🍎" value="🛒">
 <input id="newName" placeholder="Название товара">
-<input id="newPrice" type="number" placeholder="Цена в сомони">
+<input id="newTj" placeholder="Название на таджикском">
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="Цена в сомони">
+<input id="newUnit" placeholder="Единица: кг, шт, л">
+<select id="newCat">
+<option value="Фрукты">Фрукты</option>
+<option value="Овощи">Овощи</option>
+<option value="Молочные продукты">Молочные продукты</option>
+<option value="Хлеб и выпечка">Хлеб и выпечка</option>
+<option value="Мясо и птица">Мясо и птица</option>
+<option value="Готовая еда">Готовая еда</option>
+<option value="Бакалея">Бакалея</option>
+<option value="Напитки">Напитки</option>
+<option value="Для дома">Для дома</option>
+</select>
 <button onclick="addProduct()">Добавить товар</button>
 </div>
+</section>
 
-<div class="card">
-<h2>📦 Товары</h2>
+<section class="card">
+<h2>🛍️ Товары магазина</h2>
+<p><small>Измени нужные поля и нажми «Сохранить».</small></p>
 <div id="products"></div>
-</div>
+<button class="light" onclick="resetProducts()">Вернуть начальный каталог</button>
+</section>
 
-<div class="card">
-<h2>📋 Демонстрационные заказы</h2>
-<p>Здесь пока нет сохранённых реальных заказов.</p>
-</div>
+<section class="card">
+<h2>📦 Заказы</h2>
+<p><small>Здесь отображаются только демонстрационные заказы, сохранённые в этом браузере.</small></p>
+<div id="orders"></div>
 </section>
 </main>
 
 <script>
-const ADMIN_PASSWORD="DEMO-LAZZAT-2026";
-
-let items=[
+const defaultItems = [
 {id:1,emoji:"🍎",ru:"Яблоки",tj:"Себ",price:12,unit:"кг",cat:"Фрукты"},
 {id:2,emoji:"🍌",ru:"Бананы",tj:"Банан",price:18,unit:"кг",cat:"Фрукты"},
 {id:3,emoji:"🍅",ru:"Помидоры",tj:"Помидор",price:15,unit:"кг",cat:"Овощи"},
 {id:4,emoji:"🥒",ru:"Огурцы",tj:"Бодиринг",price:10,unit:"кг",cat:"Овощи"},
-{id:5,emoji:"🥛",ru:"Молоко",tj:"Шир",price:12,unit:"л",cat:"Молочные"},
-{id:6,emoji:"🧀",ru:"Сыр",tj:"Панир",price:65,unit:"кг",cat:"Молочные"},
-{id:7,emoji:"🍞",ru:"Хлеб",tj:"Нон",price:5,unit:"шт",cat:"Выпечка"},
-{id:8,emoji:"🍗",ru:"Курица",tj:"Мурғ",price:38,unit:"кг",cat:"Мясо"},
+{id:5,emoji:"🥛",ru:"Молоко",tj:"Шир",price:12,unit:"л",cat:"Молочные продукты"},
+{id:6,emoji:"🧀",ru:"Сыр",tj:"Панир",price:65,unit:"кг",cat:"Молочные продукты"},
+{id:7,emoji:"🍞",ru:"Хлеб",tj:"Нон",price:5,unit:"шт",cat:"Хлеб и выпечка"},
+{id:8,emoji:"🍗",ru:"Курица",tj:"Мурғ",price:38,unit:"кг",cat:"Мясо и птица"},
 {id:9,emoji:"🧃",ru:"Сок",tj:"Шарбат",price:10,unit:"шт",cat:"Напитки"},
 {id:10,emoji:"🍚",ru:"Рис",tj:"Биринҷ",price:14,unit:"кг",cat:"Бакалея"}
 ];
-const saved = localStorage.getItem("lazzat_products");
-if (saved) {
-  try {
-    items = JSON.parse(saved);
-  } catch(e) {}
+
+let items = [];
+try {
+ const saved = localStorage.getItem("lazzat_products");
+ items = saved ? JSON.parse(saved) : defaultItems;
+ if (!Array.isArray(items)) items = defaultItems;
+} catch(e) {
+ items = defaultItems;
+}
+
+function safe(value) {
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function saveProducts() {
-  localStorage.setItem("lazzat_products", JSON.stringify(items));
-}
-function login(){
-if(document.getElementById("password").value===ADMIN_PASSWORD){
-document.getElementById("login").classList.add("hidden");
-document.getElementById("panel").classList.remove("hidden");
-render();
-}else{
-document.getElementById("error").textContent="Неверный пароль";
-}
+ localStorage.setItem("lazzat_products", JSON.stringify(items));
+ alert("Изменения сохранены!");
+ renderProducts();
 }
 
-function logout(){
-document.getElementById("panel").classList.add("hidden");
-document.getElementById("login").classList.remove("hidden");
-document.getElementById("password").value="";
+function renderProducts() {
+ const area = document.getElementById("products");
+ if (!items.length) {
+  area.innerHTML = "<p>Товаров пока нет.</p>";
+  return;
+ }
+ area.innerHTML = items.map((p,i) => `
+ <div class="product">
+  <div class="producttop">
+   <span class="emoji">${safe(p.emoji)}</span>
+   <span class="productname">${safe(p.ru)}</span>
+  </div>
+  <div class="fields">
+   <input id="emoji${i}" value="${safe(p.emoji)}" placeholder="Эмодзи">
+   <input id="ru${i}" value="${safe(p.ru)}" placeholder="Название">
+   <input id="tj${i}" value="${safe(p.tj)}" placeholder="Название на таджикском">
+   <input id="price${i}" type="number" min="0" step="0.01" value="${safe(p.price)}" placeholder="Цена">
+   <input id="unit${i}" value="${safe(p.unit)}" placeholder="Единица">
+   <input id="cat${i}" value="${safe(p.cat)}" placeholder="Категория">
+  </div>
+  <div class="actions">
+   <button onclick="saveProduct(${i})">Сохранить</button>
+   <button class="delete" onclick="deleteProduct(${i})">Удалить</button>
+  </div>
+ </div>
+ `).join("");
 }
 
-function render(){
-document.getElementById("products").innerHTML=items.map((p,i)=>`
-<div class="card">
-<div class="row">
-<strong>${p.emoji} ${p.ru}</strong>
-<span class="price">${p.price} сомони</span>
-</div>
-<div class="row">
-<input type="number" id="price${i}" value="${p.price}" style="max-width:140px">
-<button onclick="savePrice(${i})">Сохранить цену</button>
-<button class="delete" onclick="removeProduct(${i})">Удалить</button>
-</div>
-</div>`).join("");
+function saveProduct(i) {
+ const price = Number(document.getElementById("price"+i).value);
+ if (!Number.isFinite(price) || price < 0) {
+  alert("Проверь цену товара");
+  return;
+ }
+ items[i] = {
+  ...items[i],
+  emoji:document.getElementById("emoji"+i).value.trim(),
+  ru:document.getElementById("ru"+i).value.trim(),
+  tj:document.getElementById("tj"+i).value.trim(),
+  price:price,
+  unit:document.getElementById("unit"+i).value.trim(),
+  cat:document.getElementById("cat"+i).value.trim()
+ };
+ if (!items[i].ru) {
+  alert("Укажи название товара");
+  return;
+ }
+ localStorage.setItem("lazzat_products",JSON.stringify(items));
+ alert("Товар сохранён!");
+ renderProducts();
 }
 
-function savePrice(i){
-let value=Number(document.getElementById("price"+i).value);
-if(value<=0||!Number.isFinite(value))return alert("Введите правильную цену");
-items[i].price=value;
-saveProducts();
-render();
-alert("Цена изменена!");
+function addProduct() {
+ const name = document.getElementById("newName").value.trim();
+ const price = Number(document.getElementById("newPrice").value);
+ if (!name || document.getElementById("newPrice").value === "" || !Number.isFinite(price) || price < 0) {
+  alert("Укажи название и правильную цену");
+  return;
+ }
+ items.push({
+  id:Date.now(),
+  emoji:document.getElementById("newEmoji").value.trim() || "🛒",
+  ru:name,
+  tj:document.getElementById("newTj").value.trim(),
+  price:price,
+  unit:document.getElementById("newUnit").value.trim() || "шт",
+  cat:document.getElementById("newCat").value
+ });
+ localStorage.setItem("lazzat_products",JSON.stringify(items));
+ document.getElementById("newName").value="";
+ document.getElementById("newTj").value="";
+ document.getElementById("newPrice").value="";
+ document.getElementById("newUnit").value="";
+ alert("Товар добавлен!");
+ renderProducts();
 }
 
-function addProduct(){
-let name=document.getElementById("newName").value.trim();
-let price=Number(document.getElementById("newPrice").value);
-if(!name||price<=0||!Number.isFinite(price))return alert("Заполните название и цену");
-items.push({
-id:Date.now(),
-emoji:"🛒",
-ru:name,
-tj:name,
-price:price,
-unit:"шт",
-cat:"Бакалея"
-});
-saveProducts();
-document.getElementById("newName").value="";
-document.getElementById("newPrice").value="";
-render();
+function deleteProduct(i) {
+ if (!confirm("Удалить этот товар?")) return;
+ items.splice(i,1);
+ localStorage.setItem("lazzat_products",JSON.stringify(items));
+ renderProducts();
 }
 
-function removeProduct(i){
-if(confirm("Удалить товар?")){
-items.splice(i,1);
-saveProducts();
-render();
+function resetProducts() {
+ if (!confirm("Вернуть начальный каталог?")) return;
+ items = defaultItems.map(p => ({...p}));
+ localStorage.setItem("lazzat_products",JSON.stringify(items));
+ renderProducts();
 }
+
+function renderOrders() {
+ const area = document.getElementById("orders");
+ let orders = [];
+ try {
+  orders = JSON.parse(localStorage.getItem("lazzat_demo_orders") || "[]");
+  if (!Array.isArray(orders)) orders = [];
+ } catch(e) {}
+ if (!orders.length) {
+  area.innerHTML = "<p>Демонстрационных заказов пока нет.</p>";
+  return;
+ }
+ area.innerHTML = orders.map((o,i) => `
+  <div class="order">
+   <b>Заказ №${i+1}</b>
+   <pre style="white-space:pre-wrap">${safe(JSON.stringify(o,null,2))}</pre>
+  </div>
+ `).join("");
 }
+
+renderProducts();
+renderOrders();
 </script>
 </body>
 </html>
