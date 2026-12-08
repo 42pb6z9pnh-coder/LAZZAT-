@@ -4,28 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#237a45">
 <title>LAZZAT — Продукты с заботой</title>
 <style>
-.modal-bg{position:fixed;inset:0;background:#0008;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
-.modal{background:#f7f7f0;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}
-.modal h2{margin:0 0 16px;font-size:22px}
-.modal-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e5e8df}
-.modal input,.modal select{width:100%;padding:14px;margin:7px 0 13px;border:1px solid #ddd;border-radius:11px;font-size:16px;background:white}
-.modal label{font-size:14px;font-weight:600}
-.modal-btn{width:100%;padding:15px;border:0;border-radius:12px;background:#237a45;color:white;font-size:16px;font-weight:700;margin-top:12px}
-.modal-secondary{background:#e8eee7;color:#237a45}
-.modal-total{font-size:19px;font-weight:800;color:#237a45;margin-top:17px}
-.success{text-align:center;padding:25px 10px}
-.success-icon{font-size:60px;margin-bottom:12px}
-.order-number{background:#e8eee7;padding:15px;border-radius:12px;color:#237a45;font-weight:800;font-size:20px;margin:18px 0}
-  *{box-sizing:border-box}
+*{box-sizing:border-box}
 body{margin:0;background:#f7f7f0;color:#25352a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#237a45;color:white;padding:22px 18px 25px;border-radius:0 0 25px 25px}
 .top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:29px;font-weight:900;letter-spacing:2px}
-.lang{background:#ffffff25;color:white;border:1px solid #ffffff70;border-radius:10px;padding:8px}
-header p{margin:8px 0 0;font-size:14px;opacity:.9}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}
+.lang{background:#ffffff25;color:white;border:1px solid #ffffff70;border-radius:10px;padding:9px}
+header p{margin:8px 0 0;font-size:14px}
 .search{width:100%;padding:15px;border:0;border-radius:13px;margin-top:20px;font-size:16px}
 h2{font-size:20px;margin:23px 16px 13px}
 .categories{display:flex;gap:9px;overflow:auto;padding:0 16px 8px}
@@ -39,7 +26,20 @@ h2{font-size:20px;margin:23px 16px 13px}
 .unit{font-size:12px;color:#888;font-weight:400}
 .add{width:100%;border:0;background:#237a45;color:white;border-radius:10px;padding:11px;margin-top:10px;font-size:15px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #00000010}
-.cart{width:100%;border:0;background:#237a45;color:white;border-radius:13px;padding:16px;font-size:16px;font-weight:700}
+.cart-button{width:100%;border:0;background:#237a45;color:white;border-radius:13px;padding:16px;font-size:16px;font-weight:700}
+.modal-bg{position:fixed;inset:0;background:#0008;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#f7f7f0;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}
+.modal h2{margin:0 0 16px;font-size:22px}
+.modal-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #e5e8df}
+.qty button{border:0;background:#e8eee7;border-radius:8px;padding:7px 11px;font-size:17px}
+.modal input,.modal select{width:100%;padding:14px;margin:7px 0 13px;border:1px solid #ddd;border-radius:11px;font-size:16px;background:white}
+.modal label{font-size:14px;font-weight:600}
+.modal-btn{width:100%;padding:15px;border:0;border-radius:12px;background:#237a45;color:white;font-size:16px;font-weight:700;margin-top:12px}
+.modal-secondary{background:#e8eee7;color:#237a45}
+.modal-total{font-size:19px;font-weight:800;color:#237a45;margin-top:17px}
+.success{text-align:center;padding:25px 10px}
+.success-icon{font-size:60px;margin-bottom:12px}
+.order-number{background:#e8eee7;padding:15px;border-radius:12px;color:#237a45;font-weight:800;font-size:20px;margin:18px 0}
 .empty{text-align:center;padding:30px;color:#888;grid-column:span 2}
 </style>
 </head>
@@ -55,13 +55,16 @@ h2{font-size:20px;margin:23px 16px 13px}
 <p id="subtitle">Свежие продукты для вашей семьи</p>
 <input class="search" id="search" placeholder="🔍 Найти продукт..." oninput="render()">
 </header>
+
 <h2 id="catTitle">Категории</h2>
 <div class="categories" id="categories"></div>
 <h2 id="productTitle">Популярные товары</h2>
 <div class="products" id="products"></div>
+
 <div class="bottom">
-<button class="cart" onclick="showCart()" id="cartButton">🛒 Корзина · 0 сомони</button>
+<button class="cart-button" onclick="showCart()" id="cartButton">🛒 Корзина · 0 сомони</button>
 </div>
+
 <script>
 const items=[
 {id:1,emoji:"🍎",ru:"Яблоки",tj:"Себ",price:12,unit:"кг",cat:"Фрукты"},
@@ -75,320 +78,205 @@ const items=[
 {id:9,emoji:"🧃",ru:"Сок",tj:"Шарбат",price:10,unit:"шт",cat:"Напитки"},
 {id:10,emoji:"🍚",ru:"Рис",tj:"Биринҷ",price:14,unit:"кг",cat:"Бакалея"}
 ];
+
 const cats=["Все","Фрукты","Овощи","Молочные","Выпечка","Мясо","Напитки","Бакалея"];
-let selected="Все",cart={};
-const words={ru:{all:"Все",categories:"Категории",popular:"Популярные товары",search:"🔍 Найти продукт...",cart:"Корзина",empty:"Корзина пока пуста",added:"Добавлено в корзину",address:"Доставка: Душанбе, ул. Неъмат Карабоева, 16"},tj:{all:"Ҳама",categories:"Категорияҳо",popular:"Маҳсулоти машҳур",search:"🔍 Ҷустуҷӯи маҳсулот...",cart:"Сабад",empty:"Сабад ҳоло холӣ аст",added:"Ба сабад илова шуд",address:"Расонидан: Душанбе, кӯчаи Неъмат Қарабоев, 16"}};
-function total(){return Object.entries(cart).reduce((s,[id,n])=>s+items.find(x=>x.id==id).price*n,0)}
+let selected="Все";
+let cart={};
+
+const words={
+ru:{all:"Все",categories:"Категории",popular:"Популярные товары",search:"🔍 Найти продукт...",cart:"Корзина",empty:"Корзина пуста",added:"Добавлено"},
+tj:{all:"Ҳама",categories:"Категорияҳо",popular:"Маҳсулоти машҳур",search:"🔍 Ҷустуҷӯи маҳсулот...",cart:"Сабад",empty:"Сабад холӣ аст",added:"Илова шуд"}
+};
+
+function total(){
+return Object.entries(cart).reduce((sum,[id,n])=>{
+const item=items.find(x=>x.id==id);
+return sum+(item?item.price*n:0);
+},0);
+}
+
 function render(){
-let l=document.getElementById("lang").value,w=words[l];
-document.getElementById("subtitle").textContent=l==="ru"?"Свежие продукты для вашей семьи":"Маҳсулоти тару тоза барои оилаи шумо";
+const l=document.getElementById("lang").value;
+const w=words[l];
+
+document.getElementById("subtitle").textContent=
+l==="ru"?"Свежие продукты для вашей семьи":"Маҳсулоти тару тоза барои оилаи шумо";
+
 document.getElementById("search").placeholder=w.search;
 document.getElementById("catTitle").textContent=w.categories;
 document.getElementById("productTitle").textContent=w.popular;
-document.getElementById("categories").innerHTML=cats.map(c=>`<button class="cat ${selected===c?"active":""}" onclick="selected='${c}';render()">${c==="Все"?w.all:c}</button>`).join("");
-let q=document.getElementById("search").value.toLowerCase();
-let list=items.filter(x=>(selected==="Все"||x.cat===selected)&&((l==="ru"?x.ru:x.tj).toLowerCase().includes(q)));
-document.getElementById("products").innerHTML=list.length?list.map(x=>`<div class="card"><div class="photo">${x.emoji}</div><div class="name">${l==="ru"?x.ru:x.tj}</div><div class="price">${x.price} сомони <span class="unit">/ ${x.unit}</span></div><button class="add" onclick="add(${x.id})">+ ${l==="ru"?"Добавить":"Илова кардан"}</button></div>`).join(""):`<div class="empty">Ничего не найдено</div>`;
-document.getElementById("cartButton").textContent=`🛒 ${w.cart} · ${total()} сомони (${Object.values(cart).reduce((a,b)=>a+b,0)})`;
-}
-function add(id){cart[id]=(cart[id]||0)+1;render()}
 
-  
+document.getElementById("categories").innerHTML=
+cats.map(c=>`
+<button class="cat ${selected===c?"active":""}" onclick="selectCat('${c}')">
+${c==="Все"?w.all:c}
+</button>`).join("");
+
+const q=document.getElementById("search").value.toLowerCase();
+const list=items.filter(x=>
+(selected==="Все"||x.cat===selected)&&
+(x[l==="ru"?"ru":"tj"].toLowerCase().includes(q))
+);
+
+document.getElementById("products").innerHTML=list.length?
+list.map(x=>`
+<div class="card">
+<div class="photo">${x.emoji}</div>
+<div class="name">${l==="ru"?x.ru:x.tj}</div>
+<div class="price">${x.price} сомони <span class="unit">/ ${x.unit}</span></div>
+<button class="add" onclick="add(${x.id})">+ ${l==="ru"?"Добавить":"Илова кардан"}</button>
+</div>`).join("")
+:`<div class="empty">${l==="ru"?"Ничего не найдено":"Ҳеҷ чиз ёфт нашуд"}</div>`;
+
+const count=Object.values(cart).reduce((a,b)=>a+b,0);
+document.getElementById("cartButton").textContent=
+`🛒 ${w.cart} · ${total()} сомони (${count})`;
+}
+
+function selectCat(c){
+selected=c;
+render();
+}
+
+function add(id){
+cart[id]=(cart[id]||0)+1;
+render();
+}
 
 function closeCart(){
-  document.getElementById("orderModal")?.remove();
-}
-
-
-function closeCart(){
-  document.getElementById("orderModal")?.remove();
+document.getElementById("orderModal")?.remove();
 }
 
 function showCart(){
-  const ru=document.getElementById("lang").value==="ru";
-  const entries=Object.entries(cart);
-
-  if(!entries.length){
-    alert(ru?"Корзина пуста":"Сабад холӣ аст");
-    return;
-  }
-
-  closeCart();
-
-  const modal=document.createElement("div");
-  modal.id="orderModal";
-  modal.className="modal-bg";
-  modal.innerHTML=`
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>${ru?"Ваша корзина":"Сабади шумо"}</h2>
-        <button onclick="closeCart()" style="border:0;background:none;font-size:25px">×</button>
-      </div>
-      <div id="orderItems"></div>
-      <div class="modal-total" id="orderTotal"></div>
-      <button class="modal-btn" onclick="showOrderForm()">
-        ${ru?"Оформить заказ":"Фармоиш додан"}
-      </button>
-    </div>`;
-  document.body.appendChild(modal);
-  drawOrderItems();
+const ru=document.getElementById("lang").value==="ru";
+if(!Object.keys(cart).length){
+alert(ru?"Корзина пуста":"Сабад холӣ аст");
+return;
+}
+closeCart();
+const modal=document.createElement("div");
+modal.id="orderModal";
+modal.className="modal-bg";
+modal.innerHTML=`
+<div class="modal">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>${ru?"Ваша корзина":"Сабади шумо"}</h2>
+<button onclick="closeCart()" style="border:0;background:none;font-size:25px">×</button>
+</div>
+<div id="orderItems"></div>
+<div class="modal-total" id="orderTotal"></div>
+<button class="modal-btn" onclick="showOrderForm()">${ru?"Оформить заказ":"Фармоиш додан"}</button>
+</div>`;
+document.body.appendChild(modal);
+drawOrderItems();
 }
 
 function drawOrderItems(){
-  const ru=document.getElementById("lang").value==="ru";
-  const box=document.getElementById("orderItems");
-  if(!box)return;
+const ru=document.getElementById("lang").value==="ru";
+const box=document.getElementById("orderItems");
+if(!box)return;
 
-  box.innerHTML=Object.entries(cart).map(([id,n])=>{
-    const x=items.find(a=>a.id==id);
-    return `<div class="modal-row">
-      <div>${x.emoji} ${ru?x.ru:x.tj}<br>
-      <small>${x.price} сомони × ${n}</small></div>
-      <div>
-        <button onclick="changeQty(${id},-1)">−</button>
-        ${n}
-        <button onclick="changeQty(${id},1)">+</button>
-      </div>
-      <b>${x.price*n}</b>
-    </div>`;
-  }).join("");
+box.innerHTML=Object.entries(cart).map(([id,n])=>{
+const x=items.find(a=>a.id==id);
+return `<div class="modal-row">
+<div>${x.emoji} ${ru?x.ru:x.tj}<br><small>${x.price} сомони × ${n}</small></div>
+<div class="qty">
+<button onclick="changeQty(${id},-1)">−</button>
+${n}
+<button onclick="changeQty(${id},1)">+</button>
+</div>
+<b>${x.price*n}</b>
+</div>`;
+}).join("");
 
-  document.getElementById("orderTotal").textContent=
-    (ru?"Итого: ":"Ҳамагӣ: ")+total()+" сомони";
+document.getElementById("orderTotal").textContent=
+(ru?"Итого: ":"Ҳамагӣ: ")+total()+" сомони";
 }
 
 function changeQty(id,delta){
-  cart[id]=(cart[id]||0)+delta;
-  if(cart[id]<=0)delete cart[id];
-  render();
-
-  if(!Object.keys(cart).length){
-    closeCart();
-    return;
-  }
-  drawOrderItems();
+cart[id]=(cart[id]||0)+delta;
+if(cart[id]<=0)delete cart[id];
+render();
+if(!Object.keys(cart).length){
+closeCart();
+return;
+}
+drawOrderItems();
 }
 
 function showOrderForm(){
-  const ru=document.getElementById("lang").value==="ru";
-  const box=document.querySelector("#orderModal .modal");
-
-  box.innerHTML=`
-    <h2>${ru?"Оформление заказа":"Расмиятдарории фармоиш"}</h2>
-    <form onsubmit="submitOrder(event)">
-      <label>${ru?"Ваше имя":"Номи шумо"}</label>
-      <input id="customerName" required maxlength="60" placeholder="${ru?"Введите имя":"Номро нависед"}">
-
-      <label>${ru?"Номер телефона":"Рақами телефон"}</label>
-      <input id="customerPhone" type="tel" required maxlength="25" placeholder="+992...">
-
-      <label>${ru?"Способ получения":"Тарзи гирифтани фармоиш"}</label>
-      <select id="deliveryMethod" onchange="toggleAddress()">
-        <option value="delivery">${ru?"Доставка":"Расонидан"}</option>
-        <option value="pickup">${ru?"Самовывоз":"Худгирӣ"}</option>
-      </select>
-
-      <div id="addressBox">
-        <label>${ru?"Адрес доставки":"Суроғаи расонидан"}</label>
-        <input id="customerAddress" maxlength="200" required placeholder="${ru?"Улица, дом, квартира":"Кӯча, хона, ҳуҷра"}">
-      </div>
-
-      <div class="modal-total">${ru?"К оплате: ":"Пардохт: "}${total()} сомони</div>
-      <button class="modal-btn" type="submit">${ru?"Подтвердить заказ":"Тасдиқи фармоиш"}</button>
-      <button class="modal-btn modal-secondary" type="button" onclick="showCart()">${ru?"Назад в корзину":"Бозгашт ба сабад"}</button>
-    </form>`;
+const ru=document.getElementById("lang").value==="ru";
+const box=document.querySelector("#orderModal .modal");
+box.innerHTML=`
+<h2>${ru?"Оформление заказа":"Расмиятдарории фармоиш"}</h2>
+<form onsubmit="submitOrder(event)">
+<label>${ru?"Ваше имя":"Номи шумо"}</label>
+<input id="customerName" required maxlength="60" placeholder="${ru?"Введите имя":"Номро нависед"}">
+<label>${ru?"Номер телефона":"Рақами телефон"}</label>
+<input id="customerPhone" type="tel" required maxlength="25" placeholder="+992...">
+<label>${ru?"Способ получения":"Тарзи гирифтани фармоиш"}</label>
+<select id="deliveryMethod" onchange="toggleAddress()">
+<option value="delivery">${ru?"Доставка":"Расонидан"}</option>
+<option value="pickup">${ru?"Самовывоз":"Худгирӣ"}</option>
+</select>
+<div id="addressBox">
+<label>${ru?"Адрес доставки":"Суроғаи расонидан"}</label>
+<input id="customerAddress" maxlength="200" required placeholder="${ru?"Улица, дом, квартира":"Кӯча, хона, ҳуҷра"}">
+</div>
+<div class="modal-total">${ru?"К оплате: ":"Пардохт: "}${total()} сомони</div>
+<button class="modal-btn" type="submit">${ru?"Подтвердить заказ":"Тасдиқи фармоиш"}</button>
+<button class="modal-btn modal-secondary" type="button" onclick="showCart()">${ru?"Назад в корзину":"Бозгашт ба сабад"}</button>
+</form>`;
 }
 
 function toggleAddress(){
-  const pickup=document.getElementById("deliveryMethod").value==="pickup";
-  const box=document.getElementById("addressBox");
-  box.style.display=pickup?"none":"block";
-  document.getElementById("customerAddress").required=!pickup;
-}
-
-function submitOrder(event){
-  event.preventDefault();
-
-  const ru=document.getElementById("lang").value==="ru";
-  const name=document.getElementById("customerName").value.trim();
-  const phone=document.getElementById("customerPhone").value.trim();
-  const method=document.getElementById("deliveryMethod").value;
-  const address=method==="pickup"
-    ? (ru?"Самовывоз":"Худгирӣ")
-    : document.getElementById("customerAddress").value.trim();
-
-  if(!name||!phone||(method==="delivery"&&!address))return;
-
-  const order="LAZZAT-"+Date.now().toString().slice(-7);
-  const sum=total();
-
-  cart={};
-  render();
-
-  const box=document.querySelector("#orderModal .modal");
-  box.innerHTML=`
-    <div class="success">
-      <div class="success-icon">✅</div>
-      <h2>${ru?"Заказ принят!":"Фармоиш қабул шуд!"}</h2>
-      <p>${ru?"Спасибо за покупку!":"Ташаккур барои харид!"}</p>
-      <div class="order-number">${order}</div>
-      <p>${ru?"Имя: ":"Ном: "}${safeText(name)}</p>
-      <p>${ru?"Телефон: ":"Телефон: "}${safeText(phone)}</p>
-      <p>${ru?"Получение: ":"Гирифтан: "}${safeText(address)}</p>
-      <div class="modal-total">${ru?"Сумма: ":"Маблағ: "}${sum} сомони</div>
-      <p style="color:#777;font-size:13px">
-        ${ru?"Это демонстрационное подтверждение. Заказ ещё не отправлен продавцу.":"Ин тасдиқи намоишӣ аст. Фармоиш ҳоло ба фурӯшанда фиристода нашудааст."}
-      </p>
-      <button class="modal-btn" onclick="closeCart()">${ru?"Продолжить покупки":"Идома додани харид"}</button>
-    </div>`;
+const pickup=document.getElementById("deliveryMethod").value==="pickup";
+document.getElementById("addressBox").style.display=pickup?"none":"block";
+document.getElementById("customerAddress").required=!pickup;
 }
 
 function safeText(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
-
-  closeCart();
-
-  const modal=document.createElement("div");
-  modal.id="orderModal";
-  modal.className="modal-bg";
-  modal.innerHTML=`
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h2>${ru?"Ваша корзина":"Сабади шумо"}</h2>
-        <button onclick="closeCart()" style="border:0;background:none;font-size:25px">×</button>
-      </div>
-      <div id="orderItems"></div>
-      <div class="modal-total" id="orderTotal"></div>
-      <button class="modal-btn" onclick="showOrderForm()">
-        ${ru?"Оформить заказ":"Фармоиш додан"}
-      </button>
-    </div>`;
-  document.body.appendChild(modal);
-  drawOrderItems();
-}
-
-function drawOrderItems(){
-  const ru=document.getElementById("lang").value==="ru";
-  const box=document.getElementById("orderItems");
-  if(!box)return;
-
-  box.innerHTML=Object.entries(cart).map(([id,n])=>{
-    const x=items.find(a=>a.id==id);
-    return `<div class="modal-row">
-      <div>${x.emoji} ${ru?x.ru:x.tj}<br>
-      <small>${x.price} сомони × ${n}</small></div>
-      <div>
-        <button onclick="changeQty(${id},-1)">−</button>
-        ${n}
-        <button onclick="changeQty(${id},1)">+</button>
-      </div>
-      <b>${x.price*n}</b>
-    </div>`;
-  }).join("");
-
-  document.getElementById("orderTotal").textContent=
-    (ru?"Итого: ":"Ҳамагӣ: ")+total()+" сомони";
-}
-
-function changeQty(id,delta){
-  cart[id]=(cart[id]||0)+delta;
-  if(cart[id]<=0)delete cart[id];
-  render();
-
-  if(!Object.keys(cart).length){
-    closeCart();
-    return;
-  }
-  drawOrderItems();
-}
-
-function showOrderForm(){
-  const ru=document.getElementById("lang").value==="ru";
-  const box=document.querySelector("#orderModal .modal");
-
-  box.innerHTML=`
-    <h2>${ru?"Оформление заказа":"Расмиятдарории фармоиш"}</h2>
-    <form onsubmit="submitOrder(event)">
-      <label>${ru?"Ваше имя":"Номи шумо"}</label>
-      <input id="customerName" required maxlength="60" placeholder="${ru?"Введите имя":"Номро нависед"}">
-
-      <label>${ru?"Номер телефона":"Рақами телефон"}</label>
-      <input id="customerPhone" type="tel" required maxlength="25" placeholder="+992..." >
-
-      <label>${ru?"Способ получения":"Тарзи гирифтани фармоиш"}</label>
-      <select id="deliveryMethod" onchange="toggleAddress()">
-        <option value="delivery">${ru?"Доставка":"Расонидан"}</option>
-        <option value="pickup">${ru?"Самовывоз":"Худгирӣ"}</option>
-      </select>
-
-      <div id="addressBox">
-        <label>${ru?"Адрес доставки":"Суроғаи расонидан"}</label>
-        <input id="customerAddress" maxlength="200" required placeholder="${ru?"Улица, дом, квартира":"Кӯча, хона, ҳуҷра"}">
-      </div>
-
-      <div class="modal-total">${ru?"К оплате: ":"Пардохт: "}${total()} сомони</div>
-      <button class="modal-btn" type="submit">${ru?"Подтвердить заказ":"Тасдиқи фармоиш"}</button>
-      <button class="modal-btn modal-secondary" type="button" onclick="showCart()">${ru?"Назад в корзину":"Бозгашт ба сабад"}</button>
-    </form>`;
-}
-
-function toggleAddress(){
-  const ru=document.getElementById("lang").value==="ru";
-  const pickup=document.getElementById("deliveryMethod").value==="pickup";
-  const box=document.getElementById("addressBox");
-  box.style.display=pickup?"none":"block";
-  document.getElementById("customerAddress").required=!pickup;
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
 }
 
 function submitOrder(event){
-  event.preventDefault();
+event.preventDefault();
+const ru=document.getElementById("lang").value==="ru";
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const method=document.getElementById("deliveryMethod").value;
+const address=method==="pickup"?
+(ru?"Самовывоз":"Худгирӣ"):
+document.getElementById("customerAddress").value.trim();
 
-  const ru=document.getElementById("lang").value==="ru";
-  const name=document.getElementById("customerName").value.trim();
-  const phone=document.getElementById("customerPhone").value.trim();
-  const method=document.getElementById("deliveryMethod").value;
-  const address=method==="pickup"
-    ? (ru?"Самовывоз":"Худгирӣ")
-    : document.getElementById("customerAddress").value.trim();
+if(!name||!phone||(method==="delivery"&&!address))return;
 
-  if(!name||!phone||(method==="delivery"&&!address))return;
+const order="LAZZAT-"+Date.now().toString().slice(-7);
+const sum=total();
 
-  const order="LAZZAT-"+Date.now().toString().slice(-7);
-  const sum=total();
+cart={};
+render();
 
-  cart={};
-  render();
-
-  const box=document.querySelector("#orderModal .modal");
-  box.innerHTML=`
-    <div class="success">
-      <div class="success-icon">✅</div>
-      <h2>${ru?"Заказ принят!":"Фармоиш қабул шуд!"}</h2>
-      <p>${ru?"Спасибо за покупку!":"Ташаккур барои харид!"}</p>
-      <div class="order-number">${order}</div>
-      <p>${ru?"Имя: ":"Ном: "}${safeText(name)}</p>
-      <p>${ru?"Телефон: ":"Телефон: "}${safeText(phone)}</p>
-      <p>${ru?"Получение: ":"Гирифтан: "}${safeText(address)}</p>
-      <div class="modal-total">${ru?"Сумма: ":"Маблағ: "}${sum} сомони</div>
-      <p style="color:#777;font-size:13px">
-        ${ru?"Это демонстрационное подтверждение. Заказ ещё не отправлен продавцу.":"Ин тасдиқи намоишӣ аст. Фармоиш ҳоло ба фурӯшанда фиристода нашудааст."}
-      </p>
-      <button class="modal-btn" onclick="closeCart()">${ru?"Продолжить покупки":"Идома додани харид"}</button>
-    </div>`;
+const box=document.querySelector("#orderModal .modal");
+box.innerHTML=`
+<div class="success">
+<div class="success-icon">✅</div>
+<h2>${ru?"Заказ принят!":"Фармоиш қабул шуд!"}</h2>
+<p>${ru?"Спасибо за покупку!":"Ташаккур барои харид!"}</p>
+<div class="order-number">${order}</div>
+<p>${ru?"Имя: ":"Ном: "}${safeText(name)}</p>
+<p>${ru?"Телефон: ":"Телефон: "}${safeText(phone)}</p>
+<p>${ru?"Получение: ":"Гирифтан: "}${safeText(address)}</p>
+<div class="modal-total">${ru?"Сумма: ":"Маблағ: "}${sum} сомони</div>
+<p style="color:#777;font-size:13px">
+${ru?"Это демонстрационное подтверждение. Заказ ещё не отправлен продавцу.":"Ин тасдиқи намоишӣ аст. Фармоиш ҳоло ба фурӯшанда фиристода нашудааст."}
+</p>
+<button class="modal-btn" onclick="closeCart()">${ru?"Продолжить покупки":"Идома додани харид"}</button>
+</div>`;
 }
 
-function safeText(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
-
- 
 render();
 </script>
 </body>
